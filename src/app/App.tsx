@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import {
   Activity, ArrowDownLeft, ArrowLeft, ArrowRight, ChevronDown, CircleHelp,
-  FileBarChart2, Home, LayoutDashboard, LogOut, Menu, Plus, Settings,
+  FileBarChart2, Home, LayoutDashboard, LineChart, LogOut, Menu, Plus, Settings,
   ShieldCheck, TrendingUp, Wallet, X,
 } from "lucide-react";
 import { auth, firebaseConfigured } from "../lib/firebase";
@@ -27,12 +27,14 @@ const BudgetsPage = lazy(() => import("../features/budgets/BudgetsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const SettingsPage = lazy(() => import("../features/household/SettingsPage"));
 const InvestmentsPage = lazy(() => import("../features/investments/InvestmentsPage"));
+const PortfolioPage = lazy(() => import("../features/portfolio/PortfolioPage"));
 
-type Page = "dashboard" | "expenses" | "investments" | "budgets" | "reports" | "settings";
+type Page = "dashboard" | "expenses" | "investments" | "portfolio" | "budgets" | "reports" | "settings";
 const navItems: { id: Page; label: string; icon: typeof Home }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
   { id: "expenses", label: "Expenses", icon: ArrowDownLeft },
   { id: "investments", label: "Investments", icon: TrendingUp },
+  { id: "portfolio", label: "Portfolio", icon: LineChart },
   { id: "budgets", label: "Budgets", icon: Wallet },
   { id: "reports", label: "Reports", icon: FileBarChart2 },
   { id: "settings", label: "Settings", icon: Settings },
@@ -174,7 +176,7 @@ export default function App() {
           <button className="mobile-menu-button icon-button" aria-label="Open navigation" onClick={() => setShowMobileMenu(true)}><Menu size={20} /></button>
           <div className="breadcrumb"><span>{household.name}</span><span className="crumb-slash">/</span><strong>{navItems.find((item) => item.id === page)?.label}</strong></div>
           <div className="topbar-actions">
-            {page !== "investments" && <><button className="month-switch" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><ArrowLeft size={16} /></button><span className="month-current">{formatMonth(month)}</span><button className="month-switch" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} disabled={month >= monthString()}><ArrowRight size={16} /></button><span className="topbar-divider" /></>}
+            {page !== "investments" && page !== "portfolio" && <><button className="month-switch" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><ArrowLeft size={16} /></button><span className="month-current">{formatMonth(month)}</span><button className="month-switch" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} disabled={month >= monthString()}><ArrowRight size={16} /></button><span className="topbar-divider" /></>}
             <button className="help-button" onClick={() => setPage("settings")}><CircleHelp size={17} /><span>Help</span></button>
           </div>
         </header>
@@ -186,6 +188,7 @@ export default function App() {
             {page === "expenses" && <ExpensesPage {...contentProps} />}
             {page === "budgets" && <BudgetsPage {...contentProps} />}
             {page === "investments" && <InvestmentsPage {...contentProps} />}
+            {page === "portfolio" && <PortfolioPage user={user} />}
             {page === "reports" && <ReportsPage {...contentProps} />}
             {page === "settings" && <SettingsPage household={household} user={user} />}
           </Suspense>

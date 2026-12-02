@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "expenselake-market-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_PROJECT_ID": "expenselake",
+    "OWNER_UID": "AEoXTsuspiM29QTXq3wxElBTmiW2",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://expenselake.onrender.com"
+  }
+}

@@ -6,7 +6,9 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp, Timestamp } from "firebase/firestore";
+import {
+  collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp, Timestamp,
+} from "firebase/firestore";
 
 const emulatorConfigured = import.meta.env.VITE_RULES_TEST === "true";
 const projectId = "expenselake-rules-test";
@@ -49,6 +51,84 @@ describe.skipIf(!emulatorConfigured)("Firestore household security rules", () =>
     const stranger = environment.authenticatedContext("stranger").firestore();
     await assertFails(getDoc(doc(anonymous, "households/home")));
     await assertFails(getDoc(doc(stranger, "households/home")));
+  });
+
+  it("keeps market holdings private to their signed-in owner", async () => {
+    const owner = environment.authenticatedContext("owner").firestore();
+    const member = environment.authenticatedContext("member").firestore();
+    const anonymous = environment.unauthenticatedContext().firestore();
+    const holding = doc(owner, "users/owner/marketHoldings/VTI");
+    await assertSucceeds(setDoc(holding, {
+      ticker: "VTI",
+      shares: 4.25,
+      averageCostPerShare: 250,
+      trackedShares: 4.25,
+      totalCostBasis: 1062.5,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(getDoc(holding));
+    await assertFails(getDoc(doc(member, "users/owner/marketHoldings/VTI")));
+    await assertFails(getDocs(collection(member, "users/owner/marketHoldings")));
+    await assertFails(getDoc(doc(anonymous, "users/owner/marketHoldings/VTI")));
+    await assertFails(setDoc(doc(member, "users/owner/marketHoldings/VXUS"), {
+      ticker: "VXUS",
+      shares: 3,
+      averageCostPerShare: null,
+      trackedShares: 0,
+      totalCostBasis: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(owner, "users/owner/marketHoldings/INVALID"), {
+      ticker: "INVALID",
+      shares: -1,
+      averageCostPerShare: null,
+      trackedShares: 0,
+      totalCostBasis: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(doc(member, "users/owner/marketHoldings/VTI"), {
+      shares: 5.25,
+      trackedShares: 5.25,
+      totalCostBasis: 1312.5,
+      averageCostPerShare: 250,
+      updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(updateDoc(holding, {
+      shares: 5.25,
+      trackedShares: 5.25,
+      totalCostBasis: 1312.5,
+      averageCostPerShare: 250,
+      updatedAt: serverTimestamp(),
+    }));
+    const purchase = doc(owner, "users/owner/marketHoldings/VTI/purchases/buy-1");
+    await assertSucceeds(setDoc(purchase, {
+      ticker: "VTI",
+      shares: 4.25,
+      pricePerShare: 250,
+      purchaseDate: "2026-10-12",
+      createdAt: serverTimestamp(),
+    }));
+    await assertFails(getDoc(doc(member, "users/owner/marketHoldings/VTI/purchases/buy-1")));
+    await assertFails(setDoc(doc(member, "users/owner/marketHoldings/VTI/purchases/other-buy"), {
+      ticker: "VTI",
+      shares: 1,
+      pricePerShare: 250,
+      purchaseDate: "2026-10-12",
+      createdAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(purchase, { shares: 9 }));
+    await assertFails(setDoc(doc(owner, "users/owner/marketHoldings/VTI/purchases/invalid-buy"), {
+      ticker: "VTI",
+      shares: 1,
+      pricePerShare: 0,
+      purchaseDate: "2026-10-12",
+      createdAt: serverTimestamp(),
+    }));
+    await assertSucceeds(deleteDoc(purchase));
+    await assertSucceeds(deleteDoc(holding));
   });
 
   it("allows a member to create, edit, and delete their own valid expense", async () => {

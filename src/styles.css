@@ -400,6 +400,64 @@ a { color: inherit; }
 .investment-disclaimer { margin: 13px 0 0; color: #929d94; font-size: 9px; }
 .investment-heading-actions { display: flex; align-items: center; gap: 12px; }
 .investment-form-note { margin: -4px 0 0; color: #829087; font-size: 9px; line-height: 1.5; }
+.portfolio-private-note { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 12px; color: #58755e; background: #edf5ed; border: 1px solid #dfeadf; border-radius: 8px; font-size: 10px; }
+.portfolio-private-note svg { flex: 0 0 auto; color: #548261; }
+.portfolio-alert { padding: 10px 12px; margin: 0 0 12px; color: #866b39; background: #fbf7ea; border: 1px solid #eee3c5; border-radius: 7px; font-size: 10px; line-height: 1.5; }
+.portfolio-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.portfolio-summary-card { min-width: 0; min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; }
+.portfolio-summary-card > span { display: flex; align-items: center; gap: 6px; color: #849087; font-size: 9px; }
+.portfolio-summary-card > span small { padding: 3px 5px; color: #718078; background: #f2f5f1; border-radius: 4px; font-size: 7px; }
+.portfolio-summary-card > strong, .portfolio-chart-value { color: #35483b; font-family: var(--font-serif); font-size: 25px; font-weight: 550; letter-spacing: -.025em; }
+.portfolio-summary-card > small { color: #98a199; font-size: 8px; }
+.portfolio-summary-card .positive, .portfolio-table .positive { color: #4a8a59; }
+.portfolio-summary-card .negative, .portfolio-table .negative { color: #b85f57; }
+.portfolio-form { display: grid; gap: 14px; padding: 16px; margin-top: 12px; }
+.portfolio-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.portfolio-chart-card { padding: 17px 18px 12px; margin-top: 12px; }
+.portfolio-chart-heading, .portfolio-holdings-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.portfolio-chart-heading h2, .portfolio-holdings-heading h2 { margin: 5px 0 0; color: #405247; font-size: 14px; font-weight: 650; }
+.portfolio-chart-select select { min-height: 33px; padding: 0 9px; color: #58675d; background: #fff; border: 1px solid #e5eae3; border-radius: 6px; font-size: 9px; }
+.portfolio-chart-value { display: block; margin-top: 10px; font-size: 27px; }
+.portfolio-chart-value.positive { color: #4a8a59; }
+.portfolio-chart-value.negative { color: #b85f57; }
+.portfolio-chart-modes { display: flex; gap: 4px; margin-top: 12px; }
+.portfolio-chart-modes button { min-height: 28px; padding: 0 9px; color: #859087; background: transparent; border: 1px solid transparent; border-radius: 5px; font-size: 8px; }
+.portfolio-chart-modes button:hover { background: #f5f7f4; }
+.portfolio-chart-modes button.active { color: #426d4e; background: #edf4ee; border-color: #e0eae0; font-weight: 700; }
+.portfolio-range-picker { display: flex; gap: 3px; margin: 13px 0 0; }
+.portfolio-range-picker button { min-width: 38px; min-height: 27px; padding: 0 8px; color: #859087; border: 0; border-radius: 5px; background: transparent; font-size: 8px; }
+.portfolio-range-picker button:hover { background: #f2f5f1; }
+.portfolio-range-picker button.active { color: #426d4e; background: #edf4ee; font-weight: 700; }
+.portfolio-chart { width: 100%; height: 238px; margin-top: 5px; }
+.portfolio-chart-empty { height: 100%; display: grid; place-items: center; padding: 18px; color: #939e95; font-size: 10px; text-align: center; }
+.portfolio-chart-disclaimer, .portfolio-chart-warning { margin: 4px 0 0; color: #9aa39b; font-size: 8px; line-height: 1.5; }
+.portfolio-chart-warning { color: #967846; }
+.portfolio-holdings-card { padding: 16px 17px 4px; margin-top: 12px; }
+.portfolio-purchases-card { padding: 16px 17px 4px; margin-top: 12px; }
+.portfolio-holdings-heading { padding-bottom: 12px; }
+.portfolio-holdings-heading h2 { margin: 0 0 4px; }
+.portfolio-holdings-heading p, .portfolio-holdings-heading > span { margin: 0; color: #929d94; font-size: 8px; }
+.portfolio-table-wrap { overflow-x: auto; }
+.portfolio-table { width: 100%; min-width: 690px; border-collapse: collapse; text-align: right; }
+.portfolio-table th { padding: 10px 8px; color: #929d94; border-top: 1px solid #eef1ed; border-bottom: 1px solid #eef1ed; font-size: 8px; font-weight: 550; white-space: nowrap; }
+.portfolio-table th:first-child, .portfolio-table td:first-child { text-align: left; }
+.portfolio-table td { padding: 12px 8px; color: #57665c; border-bottom: 1px solid #f0f2ef; font-size: 9px; white-space: nowrap; }
+.portfolio-table tbody tr { cursor: pointer; }
+.portfolio-table tbody tr:hover, .portfolio-table tbody tr.selected { background: #fafbf9; }
+.portfolio-table tbody tr:last-child td { border-bottom: 0; }
+.portfolio-table td > small { display: block; margin-top: 3px; font-size: 7px; }
+.portfolio-ticker { display: block; color: #3e5145; font-size: 10px; }
+.portfolio-ticker-currency { display: block; margin-top: 4px; color: #9aa39b; font-size: 7px; }
+.portfolio-row-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.portfolio-row-actions .icon-button { width: 28px; height: 28px; }
+.portfolio-empty-state { min-height: 195px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 20px; color: #929d94; text-align: center; }
+.portfolio-empty-state > strong { color: #4c5d51; font-family: var(--font-serif); font-size: 17px; font-weight: 550; }
+.portfolio-empty-state > span:not(.portfolio-empty-icon) { max-width: 350px; font-size: 9px; line-height: 1.6; }
+.portfolio-empty-icon { width: 39px; height: 39px; display: grid; place-items: center; color: #5f8c67; background: #edf4ee; border-radius: 10px; }
+.portfolio-disclaimer { display: flex; align-items: flex-start; gap: 6px; margin: 12px 1px 0; color: #929d94; font-size: 8px; line-height: 1.5; }
+.portfolio-disclaimer svg { flex: 0 0 auto; margin-top: 1px; color: #79947c; }
+.portfolio-spin { animation: portfolio-spin 1s linear infinite; }
+@keyframes portfolio-spin { to { transform: rotate(360deg); } }
 .investment-reminder-list { display: grid; gap: 8px; }
 .investment-reminder-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; padding: 12px 14px; }
 .investment-reminder-card.overdue { border-color: #efd4d0; background: #fffdfc; }
@@ -713,7 +771,7 @@ a { color: inherit; }
   .settings-card, .profile-settings-card { padding: 14px 12px; }
   .invite-form { grid-template-columns: 1fr; gap: 10px; }
   .category-create-form { grid-template-columns: 1fr; }
-  .investment-summary-grid, .investment-account-grid, .investment-form-fields { grid-template-columns: 1fr; gap: 8px; }
+  .investment-summary-grid, .investment-account-grid, .investment-form-fields, .portfolio-summary-grid { grid-template-columns: 1fr; gap: 8px; }
   .investment-total-card { min-height: 104px; padding: 13px; gap: 7px; }
   .investment-total-card > strong { font-size: 24px; }
   .investment-section-heading { margin-top: 18px; }
@@ -724,6 +782,14 @@ a { color: inherit; }
   .reminder-actions { grid-column: 1 / -1; justify-content: flex-end; }
   .investment-heading-actions { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .investment-heading-actions > span { display: none; }
+  .portfolio-summary-card { min-height: 85px; padding: 12px; gap: 5px; }
+  .portfolio-summary-card > strong { font-size: 22px; }
+  .portfolio-chart-card { padding: 13px 11px 10px; }
+  .portfolio-chart { height: 205px; }
+  .portfolio-range-picker { gap: 0; justify-content: space-between; }
+  .portfolio-range-picker button { min-width: 30px; padding: 0 4px; }
+  .portfolio-holdings-card { padding: 13px 10px 4px; }
+  .portfolio-private-note { align-items: flex-start; font-size: 9px; line-height: 1.5; }
   .valuation-form { grid-template-columns: 1fr 1fr; }
   .valuation-form .button { grid-column: 1 / -1; }
   .invite-form > div { margin-bottom: 2px; }

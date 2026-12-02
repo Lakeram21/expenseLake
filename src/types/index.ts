@@ -85,6 +85,40 @@ export interface InvestmentIncome {
   createdAt: Date;
 }
 
+export interface PortfolioHolding {
+  ticker: string;
+  shares: number;
+  averageCostPerShare: number | null;
+  trackedShares: number;
+  totalCostBasis: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface PortfolioPurchase {
+  id: string;
+  ticker: string;
+  shares: number;
+  pricePerShare: number;
+  purchaseDate: string;
+  createdAt: Date;
+}
+
+export interface MarketQuote {
+  ticker: string;
+  currentPrice: number;
+  change: number;
+  changePercent: number;
+  previousClose: number;
+  quoteTimestamp: number;
+  fetchedAt: number;
+}
+
+export interface MarketCandle {
+  timestamp: number;
+  close: number;
+}
+
 export interface Budget {
   id: string;
   month: string;

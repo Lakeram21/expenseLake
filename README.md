@@ -10,6 +10,22 @@ Portfolio assets can optionally have income reminders. Udibonos use a six-month 
 
 Investment records can be deleted individually after confirmation. Contributions are household expenses, so deleting one removes its linked expense and is limited to its creator. Assets cannot be deleted while income records refer to them, and accounts cannot be deleted while they have linked contributions, assets, valuations, or income records; remove those records first.
 
+## Private market portfolio
+
+The separate **Portfolio** tab tracks ticker positions privately for the configured account. Holdings and immutable purchase records are stored under `users/{uid}/marketHoldings`; Firestore rules allow only that UID to read or change them, and they are not part of household investment accounts. Each buy records ticker, fractional shares, price per share, and purchase date. The position tracks total shares and weighted purchase cost, with gain/loss calculated for shares whose cost is known. The chart estimates historical market value using shares purchased on or before each day and available historical prices. Older positions entered before purchase tracking began use the date they were first recorded as their chart starting date; that is not necessarily their actual acquisition date. Selling shares and brokerage sync are not implemented.
+
+Quotes and price history are fetched through a Cloudflare Worker in `market-api/`. The Worker verifies Firebase ID tokens, allows only the configured owner UID and website origins, and keeps the Finnhub API key on the server. **Never set the Finnhub key in a `VITE_` variable.** The app's `.env.local` may set the public Worker URL as `VITE_MARKET_API_URL`; the Finnhub key is configured separately as a Cloudflare Worker secret.
+
+To configure the Worker:
+
+1. Create a Cloudflare account and install the Worker dependencies with `npm install --prefix market-api`.
+2. Check `market-api/wrangler.jsonc` and update `ALLOWED_ORIGINS` if your app's production domain changes. Project ID, owner UID, and the current Render/local origins are already configured. Keep origins exact, without trailing paths.
+3. If the key is already in the repository root `.env.local`, run `npm run setup:local-secret` from `market-api/`; this copies it to the ignored `market-api/.dev.vars` without printing the key. Otherwise, create `.dev.vars` with `FINNHUB_API_KEY=your-key`. Run `npx wrangler login`, then `npm run dev` to test locally. Do not commit `.dev.vars`.
+4. Deploy with `npx wrangler secret put FINNHUB_API_KEY` followed by `npm run deploy`. Enter the key only at Wrangler's prompt. The Worker URL will be shown after deployment.
+5. Set `VITE_MARKET_API_URL` in the app's local `.env.local` to the Worker URL (for example `https://expenselake-market-api.<your-account>.workers.dev`) and set the same variable in the production frontend build environment. Rebuild and deploy the app.
+
+Cloudflare currently offers a Workers Free plan with request limits; Finnhub plan limits and data entitlements apply separately. Finnhub's personal-use terms restrict sharing its data and derived results, so this Worker deliberately limits quote access to one configured UID. Quotes can be delayed, unavailable, or subject to provider limits. This portfolio is for tracking, not trade execution or investment advice.
+
 ## Local setup
 
 ### Requirements
@@ -42,6 +58,7 @@ The browser uses only Firebase's public Web App configuration:
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase Web App setting |
 | `VITE_FIREBASE_APP_ID` | Firebase Web App setting |
 | `VITE_USE_FIREBASE_EMULATORS` | Connect local development to emulators when `true` |
+| `VITE_MARKET_API_URL` | Public URL of the Cloudflare Worker that securely proxies Finnhub quotes |
 
 These Firebase Web App settings are public client configuration. Do not put private credentials or API secrets in `VITE_` variables.
 
@@ -101,7 +118,7 @@ The app does not deploy Firebase Storage or Cloud Functions. Firebase Auth and F
 - Investment accounts, valuations, and investment-linked expenses are household-scoped and readable by active household members. Investment values are manual estimates, not live provider balances.
 - Investment holdings can have manually entered income schedules, and received coupons/dividends are recorded separately from contributions; reminders do not confirm payment or send notifications outside the app.
 
-The MVP intentionally has no bank or investment-provider integrations, currency conversion, line-item extraction, offline expense writes, or email delivery provider. Invitation codes are tied to the recipient email, but the owner shares the code out-of-band.
+The expense and manual-investment MVP has no bank or brokerage integrations, currency conversion, line-item extraction, offline expense writes, or email delivery provider. The separate private ticker portfolio uses Finnhub through the owner-restricted Cloudflare Worker described above. Invitation codes are tied to the recipient email, but the owner shares the code out-of-band.
 
 ### Existing Firebase resources
 

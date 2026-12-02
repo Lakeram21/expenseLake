@@ -9,6 +9,8 @@ ui-debug.log
 .env.*
 !.env.example
 functions/.secret.local
+.dev.vars*
+.wrangler/
 functions/lib
 functions/node_modules
 *.tsbuildinfo

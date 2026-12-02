@@ -130,6 +130,89 @@ service cloud.firestore {
           && request.resource.data.expiresAt <= request.time + duration.value(15, 'm');
         allow delete: if signedIn() && request.auth.uid == uid && lockId == 'current';
       }
+
+      match /marketHoldings/{ticker} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && ticker == request.resource.data.ticker
+          && request.resource.data.keys().hasOnly([
+            'ticker', 'shares', 'averageCostPerShare', 'trackedShares', 'totalCostBasis',
+            'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'ticker', 'shares', 'averageCostPerShare', 'trackedShares', 'totalCostBasis',
+            'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.ticker is string
+          && request.resource.data.ticker.matches('^[A-Z0-9][A-Z0-9.^-]{0,14}$')
+          && (request.resource.data.shares is int || request.resource.data.shares is float)
+          && request.resource.data.shares > 0
+          && request.resource.data.shares <= 1000000
+          && (request.resource.data.trackedShares is int || request.resource.data.trackedShares is float)
+          && request.resource.data.trackedShares >= 0
+          && request.resource.data.trackedShares <= request.resource.data.shares
+          && (request.resource.data.totalCostBasis is int || request.resource.data.totalCostBasis is float)
+          && request.resource.data.totalCostBasis >= 0
+          && request.resource.data.totalCostBasis <= 1000000000000
+          && (request.resource.data.averageCostPerShare == null
+            || ((request.resource.data.averageCostPerShare is int || request.resource.data.averageCostPerShare is float)
+              && request.resource.data.averageCostPerShare > 0
+              && request.resource.data.averageCostPerShare <= 1000000))
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && ticker == request.resource.data.ticker
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'shares', 'averageCostPerShare', 'trackedShares', 'totalCostBasis', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'ticker', 'shares', 'averageCostPerShare', 'trackedShares', 'totalCostBasis',
+            'createdAt', 'updatedAt'
+          ])
+          && (request.resource.data.shares is int || request.resource.data.shares is float)
+          && request.resource.data.shares > 0
+          && request.resource.data.shares <= 1000000
+          && (request.resource.data.trackedShares is int || request.resource.data.trackedShares is float)
+          && request.resource.data.trackedShares >= 0
+          && request.resource.data.trackedShares <= request.resource.data.shares
+          && (request.resource.data.totalCostBasis is int || request.resource.data.totalCostBasis is float)
+          && request.resource.data.totalCostBasis >= 0
+          && request.resource.data.totalCostBasis <= 1000000000000
+          && (request.resource.data.averageCostPerShare == null
+            || ((request.resource.data.averageCostPerShare is int || request.resource.data.averageCostPerShare is float)
+              && request.resource.data.averageCostPerShare > 0
+              && request.resource.data.averageCostPerShare <= 1000000))
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+
+        match /purchases/{purchaseId} {
+          allow get, list: if signedIn() && request.auth.uid == uid;
+          allow create: if signedIn()
+            && request.auth.uid == uid
+            && existsAfter(/databases/$(database)/documents/users/$(uid)/marketHoldings/$(ticker))
+            && request.resource.data.keys().hasOnly([
+              'ticker', 'shares', 'pricePerShare', 'purchaseDate', 'createdAt'
+            ])
+            && request.resource.data.keys().hasAll([
+              'ticker', 'shares', 'pricePerShare', 'purchaseDate', 'createdAt'
+            ])
+            && request.resource.data.ticker == ticker
+            && (request.resource.data.shares is int || request.resource.data.shares is float)
+            && request.resource.data.shares > 0
+            && request.resource.data.shares <= 1000000
+            && (request.resource.data.pricePerShare is int || request.resource.data.pricePerShare is float)
+            && request.resource.data.pricePerShare > 0
+            && request.resource.data.pricePerShare <= 1000000
+            && request.resource.data.purchaseDate is string
+            && request.resource.data.purchaseDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+            && request.resource.data.createdAt == request.time;
+          allow update: if false;
+          allow delete: if signedIn() && request.auth.uid == uid;
+        }
+      }
     }
 
     match /households/{householdId} {
