@@ -403,7 +403,7 @@ a { color: inherit; }
 .portfolio-private-note { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 12px; color: #58755e; background: #edf5ed; border: 1px solid #dfeadf; border-radius: 8px; font-size: 10px; }
 .portfolio-private-note svg { flex: 0 0 auto; color: #548261; }
 .portfolio-alert { padding: 10px 12px; margin: 0 0 12px; color: #866b39; background: #fbf7ea; border: 1px solid #eee3c5; border-radius: 7px; font-size: 10px; line-height: 1.5; }
-.portfolio-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.portfolio-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
 .portfolio-summary-card { min-width: 0; min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; }
 .portfolio-summary-card > span { display: flex; align-items: center; gap: 6px; color: #849087; font-size: 9px; }
 .portfolio-summary-card > span small { padding: 3px 5px; color: #718078; background: #f2f5f1; border-radius: 4px; font-size: 7px; }

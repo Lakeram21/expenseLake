@@ -64,6 +64,14 @@ describe("private portfolio performance page", () => {
   it("shows portfolio data as private and displays quote-based value and cost-basis gain", async () => {
     vi.stubEnv("VITE_MARKET_API_URL", "https://market.example.workers.dev");
     services.listPortfolioHoldings.mockResolvedValue([holding]);
+    services.listPortfolioPurchases.mockResolvedValue([{
+      id: "purchase-1",
+      ticker: "VTI",
+      shares: 4,
+      pricePerShare: 250,
+      purchaseDate: "2026-01-01",
+      createdAt: new Date("2026-01-01"),
+    }]);
     services.fetchPortfolioQuotes.mockResolvedValue([quote]);
     services.fetchPortfolioCandles.mockResolvedValue([
       { timestamp: 1_799_000_000, close: 290 },
@@ -74,6 +82,7 @@ describe("private portfolio performance page", () => {
 
     expect(screen.getByText(/private to your sign-in/i)).toBeTruthy();
     await waitFor(() => expect(screen.getAllByText("$1,200.00").length).toBeGreaterThan(0));
+    expect(screen.getAllByText("$1,000.00").length).toBeGreaterThan(0);
     expect(screen.getAllByText("+$200.00").length).toBeGreaterThan(0);
     expect(services.fetchPortfolioQuotes).toHaveBeenCalledWith(user, ["VTI"]);
   });

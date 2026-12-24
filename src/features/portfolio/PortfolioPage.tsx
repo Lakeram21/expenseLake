@@ -161,6 +161,10 @@ export default function PortfolioPage({ user }: { user: User }) {
     let costBasis = 0;
     let basisMarketValue = 0;
     let basisCount = 0;
+    const totalPaid = purchases.reduce(
+      (total, purchase) => total + purchase.shares * purchase.pricePerShare,
+      0,
+    );
     for (const holding of holdings) {
       const quote = quotes[holding.ticker];
       if (quote) {
@@ -179,11 +183,12 @@ export default function PortfolioPage({ user }: { user: User }) {
       marketValue,
       dailyChange,
       dailyPercent: previousValue > 0 ? dailyChange / previousValue * 100 : 0,
+      totalPaid,
       costBasis,
       gain: basisMarketValue - costBasis,
       basisCount,
     };
-  }, [holdings, quotes]);
+  }, [holdings, purchases, quotes]);
 
   function openAddForm(initialTicker = "") {
     setTicker(initialTicker);
@@ -286,6 +291,13 @@ export default function PortfolioPage({ user }: { user: User }) {
           <span>Portfolio value <small>USD</small></span>
           <strong>{holdings.length > 0 && Object.keys(quotes).length > 0 ? formatCurrency(summary.marketValue) : "—"}</strong>
           <small>Quoted positions only · {Object.keys(quotes).length} of {holdings.length} tickers</small>
+        </article>
+        <article className="content-card portfolio-summary-card">
+          <span>Total paid <small>RECORDED PURCHASES</small></span>
+          <strong>{summary.totalPaid > 0 ? formatCurrency(summary.totalPaid) : "—"}</strong>
+          <small>{holdings.length > 0 && Object.keys(quotes).length > 0
+            ? `Market value ${formatCurrency(summary.marketValue)}`
+            : "Market value waiting for quotes"}</small>
         </article>
         <article className="content-card portfolio-summary-card">
           <span>Today’s change</span>
@@ -396,7 +408,7 @@ export default function PortfolioPage({ user }: { user: User }) {
         </div>}
         {!loading && holdings.length > 0 && <div className="portfolio-table-wrap">
           <table className="portfolio-table">
-            <thead><tr><th>Ticker</th><th>Shares</th><th>Price</th><th>Today</th><th>Gain / loss</th><th>Market value</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>Ticker</th><th>Shares</th><th>Price</th><th>Total paid</th><th>Today</th><th>Gain / loss</th><th>Market value</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{holdings.map((holding) => {
               const quote = quotes[holding.ticker];
               const holdingValue = quote ? quote.currentPrice * holding.shares : null;
@@ -411,6 +423,7 @@ export default function PortfolioPage({ user }: { user: User }) {
                 <td><strong className="portfolio-ticker">{holding.ticker}</strong><span className="portfolio-ticker-currency">USD assumed</span></td>
                 <td>{holding.shares.toLocaleString("en-US", { maximumFractionDigits: 6 })}</td>
                 <td>{quote ? formatCurrency(quote.currentPrice) : "—"}</td>
+                <td>{costShares > 0 ? formatCurrency(costBasis) : "No cost tracked"}</td>
                 <td className={dayChange === null ? "" : dayChange < 0 ? "negative" : "positive"}>
                   {quote && dayChange !== null ? <>{dayChange >= 0 ? "+" : "−"}{formatCurrency(Math.abs(dayChange))}<small>{formatPercent(quote.changePercent)}</small></> : "—"}
                 </td>
