@@ -355,6 +355,8 @@ a { color: inherit; }
 .investment-total-card > span svg { color: #60916b; }
 .investment-total-card > strong { color: #35483b; font-family: var(--font-serif); font-size: 28px; font-weight: 550; }
 .investment-total-card > small { color: #98a199; font-size: 9px; }
+.investment-allocation-card { margin-top: 12px; padding: 17px 18px; }
+.investment-allocation-card .category-chart-layout { max-width: 430px; }
 .investment-form { display: grid; gap: 15px; padding: 17px; margin-top: 13px; }
 .investment-form-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .investment-form-heading > div { display: flex; flex-direction: column; gap: 4px; }

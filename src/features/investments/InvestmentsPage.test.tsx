@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "firebase/auth";
 import type { InvestmentAccount, InvestmentHolding, Household } from "../../types";
 
@@ -65,7 +65,53 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+});
+
 describe("investment income reminders", () => {
+  it("shows portfolio value grouped into GBM, Cetes, and Land categories", () => {
+    const gbm: InvestmentAccount = { ...account, id: "gbm", name: "GBM", type: "brokerage" };
+    const land: InvestmentAccount = { ...account, id: "land", name: "Land", type: "real_estate" };
+    const cetesValuation = {
+      id: "cetes-value",
+      accountId: account.id,
+      valueMinor: 125000,
+      valuationDate: "2026-10-01",
+      createdAt: new Date("2026-10-01"),
+    };
+    const gbmValuation = { ...cetesValuation, id: "gbm-value", accountId: gbm.id, valueMinor: 250000 };
+    const landValuation = { ...cetesValuation, id: "land-value", accountId: land.id, valueMinor: 500000 };
+
+    render(<InvestmentsPage
+      household={household}
+      user={user}
+      expenses={[]}
+      investmentAccounts={[gbm, account, land]}
+      investmentHoldings={[]}
+      investmentIncome={[]}
+      investmentValuations={[gbmValuation, cetesValuation, landValuation]}
+      categories={[]}
+      onRefresh={vi.fn().mockResolvedValue(undefined)}
+      onAddExpense={vi.fn()}
+      onEditExpense={vi.fn()}
+    />);
+
+    const allocationCard = screen.getByRole("heading", { name: "Portfolio by category" }).closest("article");
+    expect(allocationCard).not.toBeNull();
+    const allocation = within(allocationCard!);
+    expect(allocation.getByText("GBM")).toBeTruthy();
+    expect(allocation.getByText("Cetes")).toBeTruthy();
+    expect(allocation.getByText("Land")).toBeTruthy();
+    expect(allocation.getByText("$2,500.00")).toBeTruthy();
+    expect(allocation.getByText("$1,250.00")).toBeTruthy();
+    expect(allocation.getByText("$5,000.00")).toBeTruthy();
+  });
+
   it("shows an MXN asset's value with linked contributions included, without listing them separately", () => {
     const asset: InvestmentHolding = {
       ...holding,

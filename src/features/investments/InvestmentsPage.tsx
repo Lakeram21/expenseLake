@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { Building2, CalendarDays, CircleDollarSign, Plus, Trash2, TrendingUp, Wallet } from "lucide-react";
+import { Building2, CalendarDays, CircleDollarSign, Download, Plus, Trash2, TrendingUp, Wallet } from "lucide-react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type {
   Category, Expense, Household, InvestmentAccount, InvestmentAccountType, InvestmentHolding,
   InvestmentHoldingKind, InvestmentIncome, InvestmentIncomeFrequency, InvestmentIncomeType,
@@ -9,6 +10,7 @@ import type { User } from "firebase/auth";
 import { formatMoney, MAX_INVESTMENT_AMOUNT_MINOR, parseAmountToMinor } from "../../lib/money";
 import { localDateString } from "../../lib/dates";
 import { incomeTotalsByCurrency, investmentReminders, investmentTotals } from "../../lib/investments";
+import { downloadInvestmentWorkbook } from "../../lib/investmentExport";
 import { deleteExpense } from "../../services/expenseService";
 import {
   createInvestmentAccount, createInvestmentHolding, deleteInvestmentAccount, deleteInvestmentHolding,
@@ -40,6 +42,13 @@ const HOLDING_KINDS: { value: InvestmentHoldingKind; label: string }[] = [
   { value: "real_estate", label: "Real estate" },
   { value: "other", label: "Other" },
 ];
+
+const INVESTMENT_CATEGORY_COLORS: Record<string, string> = {
+  GBM: "#639a78",
+  Cetes: "#d2aa59",
+  Land: "#7896b3",
+  Other: "#9b8cb5",
+};
 
 function formatIncomeAmount(amountMinor: number, currency: string): string {
   return new Intl.NumberFormat("es-MX", { style: "currency", currency }).format(amountMinor / 100);
@@ -120,6 +129,22 @@ export default function InvestmentsPage({
   const totals = investmentTotals(
     expenses, investmentAccounts, investmentValuations, undefined, investmentIncome, investmentHoldings,
   );
+  const investmentCategoryData = useMemo(() => {
+    const categoryByAccountType: Record<InvestmentAccountType, string> = {
+      brokerage: "GBM",
+      government_bonds: "Cetes",
+      real_estate: "Land",
+      other: "Other",
+    };
+    const values = new Map<string, number>();
+    for (const account of investmentAccounts) {
+      const category = categoryByAccountType[account.type];
+      values.set(category, (values.get(category) ?? 0) + (totals.currentValueByAccount.get(account.id) ?? 0));
+    }
+    return [...values.entries()]
+      .filter(([, value]) => value > 0)
+      .map(([name, value]) => ({ name, value, color: INVESTMENT_CATEGORY_COLORS[name] }));
+  }, [investmentAccounts, totals.currentValueByAccount]);
   const reminders = investmentReminders(investmentHoldings);
   const reminderByHoldingId = new Map(reminders.map((reminder) => [reminder.holding.id, reminder.status]));
   const recordedIncomeTotals = incomeTotalsByCurrency(investmentIncome);
@@ -353,17 +378,50 @@ export default function InvestmentsPage({
     setPaymentNotes("");
   }
 
+  function exportWorkbook() {
+    try {
+      downloadInvestmentWorkbook({
+        householdName: household.name,
+        expenses,
+        accounts: investmentAccounts,
+        holdings: investmentHoldings,
+        income: investmentIncome,
+        valuations: investmentValuations,
+        categories,
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Couldn't export the investment workbook.");
+    }
+  }
+
   return (
     <section className="feature-page investment-page">
       <div className="page-heading">
         <div><span className="eyebrow">YOUR LONG-TERM PICTURE</span><h1>Investments</h1><p>Manage your portfolio by account and by individual asset.</p></div>
-        <div className="heading-actions"><button className="button button-secondary" onClick={() => setShowAccountForm((open) => !open)}><Plus size={16} /> Add account</button><button className="button button-primary" onClick={onAddExpense}><Plus size={17} /> Add contribution</button></div>
+        <div className="heading-actions">
+          <button className="button button-secondary" onClick={exportWorkbook} disabled={investmentAccounts.length === 0}><Download size={16} /> Export Excel</button>
+          <button className="button button-secondary" onClick={() => setShowAccountForm((open) => !open)}><Plus size={16} /> Add account</button>
+          <button className="button button-primary" onClick={onAddExpense}><Plus size={17} /> Add contribution</button>
+        </div>
       </div>
       {error && <div className="page-alert" role="alert">{error}</div>}
       <div className="investment-summary-grid">
         <article className="investment-total-card"><span><TrendingUp size={18} /> Tracked portfolio</span><strong>{formatMoney(totals.currentValueMinor)}</strong><small>Recorded values plus all contributions; asset values are shown in their original currency</small>{[...totals.currentValueByCurrency.entries()].filter(([currency, amount]) => currency !== "MXN" && amount > 0).map(([currency, amount]) => <small key={currency}>{formatIncomeAmount(amount, currency)} tracked in {currency}</small>)}</article>
         <article className="investment-total-card"><span><CircleDollarSign size={18} /> Contributions to date</span><strong>{formatMoney(totals.contributedMinor)}</strong><small>{contributions.length} linked {contributions.length === 1 ? "expense" : "expenses"}</small></article>
       </div>
+      <article className="content-card investment-allocation-card">
+        <div className="card-heading"><div><h2>Portfolio by category</h2><p>Tracked MXN value across your investment accounts</p></div><span className="card-heading-icon"><TrendingUp size={17} /></span></div>
+        {investmentCategoryData.length === 0 ? <div className="chart-empty short"><span className="empty-icon"><CircleDollarSign size={20} /></span><strong>No investment value yet</strong><span>Category values appear once you record a valuation, asset, or contribution.</span></div> :
+          <div className="category-chart-layout">
+            <div className="donut-chart"><ResponsiveContainer width="100%" height="100%"><PieChart>
+              <Pie data={investmentCategoryData} dataKey="value" nameKey="name" innerRadius="68%" outerRadius="92%" paddingAngle={3} stroke="none">
+                {investmentCategoryData.map((item) => <Cell key={item.name} fill={item.color} />)}
+              </Pie>
+              <Tooltip formatter={(value: number) => formatMoney(value)} contentStyle={{ borderRadius: 10, borderColor: "#edf0eb", fontSize: 12 }} />
+            </PieChart></ResponsiveContainer><div className="donut-center"><strong>{investmentCategoryData.length}</strong><span>categories</span></div></div>
+            <div className="category-legend">{investmentCategoryData.map((item) => <div key={item.name}><span><i style={{ backgroundColor: item.color }} />{item.name}</span><strong>{formatMoney(item.value)}</strong></div>)}</div>
+          </div>}
+      </article>
 
       {showAccountForm && <form className="content-card investment-form" onSubmit={(event) => void saveAccount(event)}>
         <div className="investment-form-heading"><div><strong>New investment account</strong><span>Add a place to track an investment and its contributions.</span></div><button type="button" className="text-link" onClick={() => setShowAccountForm(false)}>Cancel</button></div>
